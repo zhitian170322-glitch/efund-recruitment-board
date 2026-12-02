@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招聘看板</title>
-<link rel="stylesheet" href="board-shared.css?v=20261202-1030">
+<link rel="stylesheet" href="board-shared.css?v=20261202-1035">
 <style>
   .wrap { max-width: none; }
   .summary {
@@ -28,7 +28,8 @@
     display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
     margin-bottom: 14px; padding: 0 6px;
   }
-  .cd-client h3 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+  .cd-client h3 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: #0071e3; }
+  .cd-client h3 .red { color: #ff3b30; }
   .cd-client .n { font-size: 20px; font-weight: 700; color: #6e6e73; }
   .cd-cards { display: grid; grid-template-columns: 1fr; gap: 18px; }
   .cd-card {
@@ -118,7 +119,7 @@
     </section>
     <footer>数据来自客户需求表</footer>
   </div>
-  <script src="board-shared.js?v=20261202-1030"></script>
+  <script src="board-shared.js?v=20261202-1035"></script>
   <script>
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

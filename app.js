@@ -154,7 +154,8 @@ function emptyClientData(templateType) {
     templateType: t,
     date: todayCN(), interviews: [], roles: [], celebrate: defaultCelebrate(), pending: defaultPending(),
     guoxin: normalizeGuoxin(t === 'guoxin' ? BoardTemplates.guoxin.empty() : null),
-    penghua: normalizePenghua(t === 'penghua' ? BoardTemplates.penghua.empty() : null)
+    penghua: normalizePenghua(t === 'penghua' ? BoardTemplates.penghua.empty() : null),
+    clients: normalizeClients(t === 'clients' ? BoardTemplates.clients.empty() : null)
   };
 }
 function eFundDefault() {
@@ -162,6 +163,7 @@ function eFundDefault() {
   d.templateType = 'cards';
   d.guoxin = normalizeGuoxin(null);
   d.penghua = normalizePenghua(null);
+  d.clients = normalizeClients(null);
   return d;
 }
 function loadClientStore() {
@@ -409,7 +411,8 @@ function collectStateFromForm() {
   });
   const guoxin = collectGuoxinFromForm();
   const penghua = collectPenghuaFromForm();
-  state = { templateType: state.templateType || 'cards', date, interviews, roles, celebrate, pending, guoxin, penghua, orientation: normOrientation(state.orientation, state.templateType), savedAt: state.savedAt || null, ...(state.legacyDemand ? { legacyDemand: state.legacyDemand } : {}) };
+  const clients = collectClientsFromForm();
+  state = { templateType: state.templateType || 'cards', date, interviews, roles, celebrate, pending, guoxin, penghua, clients, orientation: normOrientation(state.orientation, state.templateType), savedAt: state.savedAt || null, ...(state.legacyDemand ? { legacyDemand: state.legacyDemand } : {}) };
   return state;
 }
 
@@ -676,14 +679,92 @@ function loadPenghuaSample() {
   setStatus('已载入鹏华看板示例');
 }
 
+function cdRoleHTML(r, i, total) {
+  return `
+    <div class="item-card cd-role" data-i="${i}">
+      <div class="item-card-head">
+        <span class="item-label">岗位 #${i + 1}</span>
+        <span class="row-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="cd-up"${i === 0 ? ' disabled' : ''} title="上移">↑</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="cd-down"${i === total - 1 ? ' disabled' : ''} title="下移">↓</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="cd-del">删除</button>
+        </span>
+      </div>
+      <div class="field-row two-even">
+        <div><label>客户</label><input type="text" data-field="client" value="${escapeAttr(r.client)}" placeholder="例如：大成基金"></div>
+        <div><label>需求岗位</label><input type="text" data-field="title" value="${escapeAttr(r.title)}" placeholder="例如：全栈"></div>
+      </div>
+      <div class="field-row two-even">
+        <div><label>级别</label><input type="text" data-field="level" value="${escapeAttr(r.level)}" placeholder="中级 / 中高级 / 高级，可自填"></div>
+        <div><label>需求数</label><input type="text" data-field="headcount" value="${escapeAttr(r.headcount)}" inputmode="numeric" placeholder="可空"></div>
+      </div>
+      <div class="field-row">
+        <label>重点技能</label>
+        <textarea data-field="skills" rows="4" placeholder="选中文字可标红，或写 **文字**">${escapeText(r.skills)}</textarea>
+      </div>
+      <div class="field-row">
+        <label>备注</label>
+        <textarea data-field="note" rows="2" placeholder="其他情况，可空">${escapeText(r.note)}</textarea>
+      </div>
+      <div class="field-row check"><label><input type="checkbox" data-field="highlight"${r.highlight ? ' checked' : ''}> 重点/紧急（看板上靠前，与技能里的红字无关）</label></div>
+    </div>`;
+}
+function collectClientsFromForm() {
+  if (!$('#cd-editor')) return normalizeClients(state.clients);
+  const roles = $$('#cd-editor .cd-role').map((card) => {
+    const v = (f) => (card.querySelector(`[data-field="${f}"]`)?.value || '');
+    return {
+      client: v('client'), title: v('title'), level: v('level'), skills: v('skills'),
+      note: v('note'), headcount: v('headcount'),
+      highlight: !!card.querySelector('[data-field="highlight"]')?.checked
+    };
+  });
+  return normalizeClients({ roles });
+}
+function renderClientsEditor() {
+  const ed = $('#cd-editor');
+  if (!ed) return;
+  const c = normalizeClients(state.clients);
+  state.clients = c;
+  ed.innerHTML = c.roles.length
+    ? c.roles.map((r, i) => cdRoleHTML(r, i, c.roles.length)).join('')
+    : '<p class="editor-empty">暂无岗位，点击下方「添加岗位」，或用截图识别 / 载入示例</p>';
+  updateClientsCount();
+}
+function updateClientsCount() {
+  const n = (state.clients && state.clients.roles) ? state.clients.roles.length : 0;
+  if ($('#cd-count')) $('#cd-count').textContent = String(n);
+}
+function clientsMutate(fn) {
+  markDirty();
+  collectStateFromForm();
+  fn(state.clients.roles);
+  renderEditors();
+  pushToBoard();
+}
+function loadClientsSample() {
+  if (state.clients.roles.length && !confirm('用截图里的示例覆盖当前客户需求看板？')) return;
+  collectStateFromForm();
+  state.clients = normalizeClients(BoardTemplates.clients.sample());
+  renderEditors();
+  pushToBoard();
+  setStatus('已载入客户需求示例');
+}
+
 function isRedField(el) {
   if (!el || !el.matches || el.disabled || el.readOnly) return false;
   const form = el.closest('#form-guoxin');
-  if (!form || form.hidden) return false;
-  if (el.id === 'gx-title') return true;
-  return el.matches(
-    'input[data-gf="role"], input[data-gf="team"], input[data-gf="roleNote"], textarea[data-f="skills"], textarea[data-f="interview"], textarea[data-f="address"], textarea[data-f="pm"]'
-  );
+  if (form && !form.hidden) {
+    if (el.id === 'gx-title') return true;
+    return el.matches(
+      'input[data-gf="role"], input[data-gf="team"], input[data-gf="roleNote"], textarea[data-f="skills"], textarea[data-f="interview"], textarea[data-f="address"], textarea[data-f="pm"]'
+    );
+  }
+  const cd = el.closest('#form-clients');
+  if (cd && !cd.hidden) {
+    return el.matches('input[data-field="client"], input[data-field="title"], input[data-field="level"], textarea[data-field="skills"], textarea[data-field="note"]');
+  }
+  return false;
 }
 // Selection wholly inside one **...** span (the same pairs the board renders).
 function findRedSpan(value, start, end) {
@@ -933,6 +1014,7 @@ function renderEditors() {
   if (pendBody) pendBody.hidden = !pend.enabled;
   renderGuoxinEditor();
   renderPenghuaEditor();
+  renderClientsEditor();
 }
 
 function syncFromFormAndPreview() {
@@ -950,6 +1032,7 @@ function syncFromFormAndPreview() {
   if (pendBody) pendBody.hidden = !state.pending?.enabled;
   updateGuoxinCount();
   updatePenghuaCount();
+  updateClientsCount();
   pushToBoard();
 }
 
@@ -1239,6 +1322,27 @@ function bindEvents() {
       }
     });
   }
+  $('#btn-add-cd')?.addEventListener('click', () => clientsMutate((rs) => {
+    const last = rs[rs.length - 1] || {};
+    rs.push({ client: last.client || '', title: '', level: '', skills: '', note: '', headcount: '', highlight: false });
+  }));
+  $('#btn-cd-sample')?.addEventListener('click', loadClientsSample);
+  const cdEd = $('#cd-editor');
+  if (cdEd) {
+    cdEd.addEventListener('input', syncFromFormAndPreview);
+    cdEd.addEventListener('change', syncFromFormAndPreview);
+    cdEd.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const i = Number(btn.closest('.cd-role')?.dataset.i);
+      const mv = (arr, a, b) => { if (b >= 0 && b < arr.length) arr.splice(b, 0, arr.splice(a, 1)[0]); };
+      switch (btn.dataset.action) {
+        case 'cd-del': if (confirm('删除这个岗位？')) clientsMutate((rs) => rs.splice(i, 1)); break;
+        case 'cd-up': clientsMutate((rs) => mv(rs, i, i - 1)); break;
+        case 'cd-down': clientsMutate((rs) => mv(rs, i, i + 1)); break;
+      }
+    });
+  }
   $('#btn-load-sample')?.addEventListener('click', (e) => { e.preventDefault(); loadSampleIntoCurrent(); });
   const addCele = $('#btn-add-cele');
   if (addCele) addCele.addEventListener('click', addCelebratePerson);
@@ -1366,6 +1470,10 @@ function mergeOcrInto(base, parsed, meta) {
     out.penghua = normalizePenghua(parsed.penghua || parsed);
     return out;
   }
+  if (meta.templateType === 'clients') {
+    out.clients = normalizeClients(parsed.clients || parsed);
+    return out;
+  }
   // OCR never touches celebrate / pending / the other template's roles
   if (meta.hasIv && Array.isArray(parsed.interviews)) {
     out.interviews = parsed.interviews.map((iv) => ({
@@ -1474,6 +1582,7 @@ function normalizeClientData(d) {
     templateType: BoardTemplates[type] ? type : 'cards',
     guoxin: normalizeGuoxin(guoxin),
     penghua: normalizePenghua(d.penghua),
+    clients: normalizeClients(d.clients),
     date: normDate(d.date),
     interviews: Array.isArray(d.interviews) ? d.interviews : [],
     roles: Array.isArray(d.roles) ? d.roles : [],
@@ -1496,12 +1605,16 @@ function loadSampleIntoCurrent() {
     state.guoxin = normalizeGuoxin(BoardTemplates.guoxin.sample());
   } else if (state.templateType === 'penghua') {
     state.penghua = normalizePenghua(BoardTemplates.penghua.sample());
+  } else if (state.templateType === 'clients') {
+    state.clients = normalizeClients(BoardTemplates.clients.sample());
   } else {
     const keepGx = state.guoxin;
     const keepPh = state.penghua;
+    const keepCd = state.clients;
     state = eFundDefault();
     state.guoxin = keepGx;
     state.penghua = keepPh;
+    state.clients = keepCd;
   }
   renderEditors();
   pushToBoard();

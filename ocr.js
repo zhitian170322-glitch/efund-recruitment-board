@@ -224,6 +224,10 @@ async function callDeepSeekVision({ apiKey, baseUrl, model, dataUrls, hasRoles, 
     const ph = normalizePenghua(parsed.penghua || parsed);
     return { date: typeof parsed.date === 'string' ? parsed.date.trim() : '', roles: ph.roles };
   }
+  if (templateType === 'clients') {
+    const cd = normalizeClients(parsed.clients || parsed);
+    return { date: typeof parsed.date === 'string' ? parsed.date.trim() : '', roles: cd.roles };
+  }
   return normalizeParsed(parsed);
 }
 

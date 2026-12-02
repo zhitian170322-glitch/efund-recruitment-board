@@ -221,13 +221,13 @@ const BoardTemplates = {
     }
   },
   clients: {
-    label: '客户需求',
+    label: '欣怡客户需求招聘看板',
     boardSrc: 'board-clients.html',
     boardWidth: 1520,
     boardWidthLandscape: 2200,
     defaultOrientation: 'portrait',
     formSelector: '#form-clients',
-    ocrUploads: { a: '客户需求表截图', b: null },
+    ocrUploads: { a: '欣怡客户需求招聘看板截图', b: null },
     sample() { return structuredClone(CLIENTS_SAMPLE); },
     empty() { return { roles: [] }; },
     ocrPrompt() {

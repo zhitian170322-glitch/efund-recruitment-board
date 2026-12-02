@@ -743,12 +743,12 @@ function clientsMutate(fn) {
   pushToBoard();
 }
 function loadClientsSample() {
-  if (state.clients.roles.length && !confirm('用截图里的示例覆盖当前客户需求看板？')) return;
+  if (state.clients.roles.length && !confirm('用截图里的示例覆盖当前欣怡客户需求招聘看板？')) return;
   collectStateFromForm();
   state.clients = normalizeClients(BoardTemplates.clients.sample());
   renderEditors();
   pushToBoard();
-  setStatus('已载入客户需求示例');
+  setStatus('已载入欣怡客户需求招聘看板示例');
 }
 
 function isRedField(el) {

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>招聘看板</title>
+<link rel="stylesheet" href="board-shared.css?v=20261202-1040">
+<style>
+  .wrap { max-width: none; }
+  .summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    background: #fff; border-radius: 28px; box-shadow: var(--shadow);
+    padding: 22px 26px; margin-bottom: 26px;
+  }
+  .summary-title { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; }
+  .summary-sub { margin-top: 6px; font-size: 20px; font-weight: 600; color: #6e6e73; }
+  .summary-stats { display: flex; gap: 12px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .stat { background: #f5f5f7; border-radius: 18px; padding: 10px 18px; text-align: center; min-width: 120px; }
+  .stat b { display: block; font-size: 48px; line-height: 1.02; letter-spacing: -0.04em; }
+  .stat span { display: block; font-size: 18px; font-weight: 700; color: #6e6e73; }
+  .stat.hot { background: #fff1f0; }
+  .stat.hot b, .stat.hot span { color: #ff3b30; }
+  .red { color: #ff3b30; font-weight: 700; }
+  .roles-block > .section-head h2 { color: #1d1d1f; font-size: 42px; }
+  .roles-block > .section-head .hint { color: #6e6e73; font-size: 22px; }
+  .cd-groups { display: flex; flex-direction: column; gap: 28px; }
+  .cd-client {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    margin-bottom: 14px; padding: 0 6px;
+  }
+  .cd-client h3 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: #0071e3; }
+  .cd-client h3 .red { color: #ff3b30; }
+  .cd-client .n { font-size: 20px; font-weight: 700; color: #6e6e73; }
+  .cd-cards { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  .cd-card {
+    background: #fff; border-radius: 28px; box-shadow: var(--shadow);
+    border: 1px solid rgba(0,0,0,.05); border-top: 10px solid #d8d8de;
+    padding: 26px 28px 22px; min-width: 0;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .cd-card.hl {
+    border-top-color: #ff3b30;
+    background: linear-gradient(180deg, #fff 0%, #fff4f3 100%);
+    box-shadow: 0 10px 28px rgba(255,59,48,.12);
+  }
+  .cd-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .cd-title { font-size: 48px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; word-break: break-word; }
+  .cd-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+  .lvl, .focus-tag {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 42px; padding: 6px 16px; border-radius: 100px;
+    font-size: 22px; font-weight: 700; line-height: 1.2; background: #ececf1; color: #1d1d1f;
+  }
+  .focus-tag { background: #ff3b30; color: #fff; }
+  .cd-facts { display: flex; }
+  .fact {
+    background: #f5f5f7; border-radius: 18px; padding: 12px 18px; min-width: 140px;
+  }
+  .cd-card.hl .fact { background: #ffe8e6; }
+  .fact i { display: block; font-style: normal; font-size: 18px; font-weight: 700; color: #6e6e73; margin-bottom: 2px; }
+  .fact b { display: block; font-size: 36px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .cd-skills { font-size: 28px; font-weight: 600; line-height: 1.5; color: #1d1d1f; word-break: break-word; }
+  .cd-skills .k, .cd-note .k { display: block; font-size: 18px; font-weight: 700; color: #86868b; margin-bottom: 6px; }
+  .cd-note {
+    border-top: 1px solid #ececf1; padding-top: 14px;
+    font-size: 24px; font-weight: 600; line-height: 1.45; word-break: break-word;
+  }
+  .muted { color: #aeaeb2; font-weight: 600; }
+  .cd-empty {
+    background: #fff; border-radius: 28px; box-shadow: var(--shadow);
+    padding: 48px 28px; text-align: center; color: #6e6e73; font-size: 28px; font-weight: 600;
+  }
+  body.landscape .cd-cards { grid-template-columns: 1fr 1fr; }
+  body.landscape .cd-title { font-size: 44px; }
+  body.landscape .cd-skills { font-size: 26px; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="board">
+    <div class="header">
+      <h1 id="board-title">招聘看板</h1>
+      <div class="header-date" id="board-date">—</div>
+    </div>
+    <section class="summary">
+      <div>
+        <div class="summary-title">欣怡客户需求招聘看板</div>
+        <div class="summary-sub" id="sum-sub">按客户分组，重点岗位靠前</div>
+      </div>
+      <div class="summary-stats">
+        <div class="stat"><b id="sum-clients">0</b><span>客户</span></div>
+        <div class="stat"><b id="sum-roles">0</b><span>岗位</span></div>
+        <div class="stat hot"><b id="sum-hot">0</b><span>重点</span></div>
+        <div class="stat"><b id="sum-hc">—</b><span>需求数</span></div>
+      </div>
+    </section>
+    <section class="celebrate-block" id="cele-block" hidden>
+      <div class="section-head">
+        <h2>今日入职 ✨</h2>
+        <span class="hint" id="cele-hint">0 人</span>
+      </div>
+      <article class="celebrate" id="cele-card">
+        <div class="celebrate-blob a" aria-hidden="true"></div>
+        <div class="celebrate-blob b" aria-hidden="true"></div>
+        <div class="celebrate-blob c" aria-hidden="true"></div>
+        <div class="celebrate-deco l" aria-hidden="true">🎆</div>
+        <div class="celebrate-deco r" aria-hidden="true">🥳</div>
+        <div class="celebrate-hi" id="cele-hi"></div>
+        <div class="celebrate-mid" id="cele-mid"></div>
+        <div class="celebrate-lo" id="cele-lo"></div>
+      </article>
+    </section>
+    <section class="roles-block">
+      <div class="section-head"><h2>需求岗位</h2><span class="hint" id="role-hint">0 岗</span></div>
+      <div class="cd-groups" id="role-list"></div>
+    </section>
+    <section class="interviews-block" id="iv-block" hidden>
+      <div class="section-head"><h2>今日面试跟进</h2><span class="hint" id="iv-hint">0 人</span></div>
+      <div class="interviews" id="iv-list"></div>
+    </section>
+    <footer>数据来自欣怡客户需求招聘看板</footer>
+  </div>
+  <script src="board-shared.js?v=20261202-1040"></script>
+  <script>
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function rich(s) {
+      return esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<span class="red">$1</span>').replace(/\n/g, '<br>');
+    }
+    function plain(s) { return String(s || '').replace(/\*\*/g, '').trim(); }
+    function numOf(s) {
+      var m = String(s || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+      return m ? parseFloat(m[0]) : 0;
+    }
+    function hasNum(s) { return /\d/.test(String(s || '')); }
+    function renderBoard(data) {
+      data = data || {};
+      var roles = (data.clients && Array.isArray(data.clients.roles) ? data.clients.roles : []).filter(function (r) {
+        return r && (r.client || r.title || r.level || r.skills || r.note || r.headcount);
+      });
+      document.getElementById('board-title').textContent = '欣怡客户需求招聘看板';
+      document.getElementById('board-date').textContent = data.date || '—';
+      document.title = '欣怡客户需求招聘看板 · ' + (data.date || '');
+      var ordered = roles.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
+        var d = (b.r.highlight ? 1 : 0) - (a.r.highlight ? 1 : 0);
+        return d || (a.i - b.i);
+      }).map(function (x) { return x.r; });
+      var groups = [];
+      ordered.forEach(function (r) {
+        var key = plain(r.client) || '未填客户';
+        var last = groups[groups.length - 1];
+        if (!last || last.key !== key) {
+          last = { key: key, label: r.client || '', roles: [] };
+          groups.push(last);
+        }
+        last.roles.push(r);
+      });
+      var hotN = roles.filter(function (r) { return r.highlight; }).length;
+      var hcRows = roles.filter(function (r) { return hasNum(r.headcount); });
+      var hc = hcRows.reduce(function (a, r) { return a + numOf(r.headcount); }, 0);
+      document.getElementById('sum-clients').textContent = String(groups.filter(function (g) { return g.key !== '未填客户' || g.roles.some(function (r) { return plain(r.client); }); }).length || groups.length);
+      document.getElementById('sum-roles').textContent = String(roles.length);
+      document.getElementById('sum-hot').textContent = String(hotN);
+      document.getElementById('sum-hc').textContent = hcRows.length ? String(Math.round(hc * 10) / 10) : '—';
+      document.getElementById('role-hint').textContent = roles.length + ' 岗 · 重点 ' + hotN;
+      BoardShared.applyOrientation(data);
+      BoardShared.renderCelebrate(data);
+      var ivs = BoardShared.filterInterviews(data);
+      var ivBlock = document.getElementById('iv-block');
+      if (ivBlock) ivBlock.hidden = !ivs.length;
+      if (ivs.length) BoardShared.renderInterviews(ivs);
+      var list = document.getElementById('role-list');
+      if (!roles.length) {
+        list.innerHTML = '<div class="cd-empty">暂无岗位，在左侧添加</div>';
+        return;
+      }
+      list.innerHTML = groups.map(function (g) {
+        var cards = g.roles.map(function (r) {
+          var title = plain(r.title) ? rich(r.title) : '<span class="muted">未命名岗位</span>';
+          var level = plain(r.level) ? '<span class="lvl">' + rich(r.level) + '</span>' : '';
+          var focus = r.highlight ? '<span class="focus-tag">重点</span>' : '';
+          var hcText = plain(r.headcount) ? esc(r.headcount) : '<span class="muted">—</span>';
+          var skills = plain(r.skills) ? rich(r.skills) : '<span class="muted">未填</span>';
+          var note = plain(r.note) ? '<div class="cd-note"><span class="k">备注</span>' + rich(r.note) + '</div>' : '';
+          return '<article class="cd-card' + (r.highlight ? ' hl' : '') + '">'
+            + '<div class="cd-top"><div class="cd-title">' + title + '</div><div class="cd-badges">' + focus + level + '</div></div>'
+            + '<div class="cd-facts"><div class="fact"><i>需求数</i><b>' + hcText + '</b></div></div>'
+            + '<div class="cd-skills"><span class="k">重点技能</span>' + skills + '</div>'
+            + note
+            + '</article>';
+        }).join('');
+        var label = plain(g.label) ? rich(g.label) : esc(g.key);
+        return '<section class="cd-group"><div class="cd-client"><h3>' + label + '</h3><span class="n">' + g.roles.length + ' 岗</span></div><div class="cd-cards">' + cards + '</div></section>';
+      }).join('');
+    }
+    window.renderBoard = renderBoard;
+    window.addEventListener('message', function (ev) {
+      if (ev.data && ev.data.type === 'BOARD_DATA') renderBoard(ev.data.payload);
+    });
+    try { parent.postMessage({ type: 'BOARD_READY' }, '*'); } catch (e) {}
+  </script>
+</body>
+</html>

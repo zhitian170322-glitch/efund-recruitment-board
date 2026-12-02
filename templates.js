@@ -90,6 +90,33 @@ function migrateDemandToGuoxin(demand) {
   return normalizeGuoxin({ title: '当日需求重点(活跃岗位)-重点看“紧急状态”', groups });
 }
 
+const CLIENTS_SAMPLE = {
+  roles: [
+    { client: '融通基金', title: '全栈', level: '中级', skills: '**基金行业经验，侧重后端，加上前端技能。3年以上 crm系统，信创，客服系统**', note: '', headcount: '', highlight: false },
+    { client: '华泰长城资本', title: '项目助理', level: '中级', skills: '**衍生品系统经验，金融系统需求分析的可以先推或者薪资高的也可以推**', note: '', headcount: '', highlight: false },
+    { client: '大成基金', title: '基金业务测试工程师', level: '中高级', skills: '统招本科及以上学历，计算机、金融或相关专业。\n\n3年以上软件测试经验，其中至少2年公募基金行业投资、交易业务系统的测试经验。', note: '', headcount: '', highlight: false },
+    { client: '大成基金', title: 'java', level: '**中高级**', skills: '常用开源框架及其基本工作原理；\n4、掌握SQL语言；掌握oracle和sqlserver数据库应用开发，对数据库性能优化有一定的了解；\n5、熟悉使用mybatis开发，熟悉Redis等NoSQL技术，有dubbo实战经验；\n6、熟悉RabbitMQ，ZK，Redis等常用消息中间件原理，掌握Kafka技术', note: '', headcount: '', highlight: false },
+    { client: '大成基金', title: '**高级数据库开发工程师**', level: '高级', skills: '要求具备1个以上**基金行业**进行大型数据仓库/数据治理项目的实施经验；\n**从0-1过程，基金行业项目**\n参考：\n深耕营销域大数据开发，覆盖**数仓建模、ETL开发、平台运维、信创迁移、指标服务、数据治理**全链路：', note: '', headcount: '', highlight: false }
+  ]
+};
+
+function normalizeClients(p) {
+  p = p && typeof p === 'object' ? p : {};
+  const S = (v) => (v == null ? '' : String(v)).replace(/\r\n/g, '\n').trim();
+  const roles = Array.isArray(p.roles) ? p.roles : [];
+  return {
+    roles: roles.map((r) => ({
+      client: S(r?.client),
+      title: S(r?.title),
+      level: S(r?.level),
+      skills: S(r?.skills),
+      note: S(r?.note),
+      headcount: S(r?.headcount),
+      highlight: r?.highlight === true || r?.highlight === 'true' || r?.highlight === 1
+    }))
+  };
+}
+
 function normalizePenghua(p) {
   p = p && typeof p === 'object' ? p : {};
   const S = (v) => (v == null ? '' : String(v)).replace(/\r\n/g, '\n').trim();
@@ -192,6 +219,31 @@ const BoardTemplates = {
         '{"date":"","roles":[{"project":"","title":"","status":"","urgency":"一般","interviewer":"","deadline":"","headcount":"","salary":"","note":""}]}'
       ].join('\n');
     }
+  },
+  clients: {
+    label: '欣怡客户需求招聘看板',
+    boardSrc: 'board-clients.html',
+    boardWidth: 1520,
+    boardWidthLandscape: 2200,
+    defaultOrientation: 'portrait',
+    formSelector: '#form-clients',
+    ocrUploads: { a: '欣怡客户需求招聘看板截图', b: null },
+    sample() { return structuredClone(CLIENTS_SAMPLE); },
+    empty() { return { roles: [] }; },
+    ocrPrompt() {
+      return [
+        '你是多客户招聘需求表信息提取助手。请从截图中提取表格，只返回 JSON，不要解释，不要用 markdown 代码块。',
+        '逐格忠实抄写，不要编造、不要改写、不要概括；看不清、被裁切或空白的内容留空字符串，不要补写看不全的后文。单元格里的换行用 \\n 保留。',
+        '每一行岗位是 roles 里的一项，按表中从上到下的顺序。',
+        'client = 客户；title = 需求岗位；level = 级别（原文，如「中级」「中高级」「高级」）；skills = 重点技能。',
+        'note = 备注。截图没有备注列就留空字符串，不要自己写备注。',
+        'headcount = 需求数。截图没有需求数列就留空字符串，不要猜人数。',
+        'highlight = 只有整行标了重点/紧急/加急时才 true，不要因为技能格子里有红字就设为 true。',
+        '原图中红色字体的文字，用 **两个星号** 包起来。整格都是红字时，把整格包进一对 **。级别或岗位名是红字时，只包那一格。',
+        'JSON 结构必须严格为：',
+        '{"date":"","roles":[{"client":"","title":"","level":"","skills":"","note":"","headcount":"","highlight":false}]}'
+      ].join('\n');
+    }
   }
 };
 
@@ -205,4 +257,5 @@ window.normalizeDemand = normalizeDemand;
 window.URGENCY_OPTIONS = URGENCY_OPTIONS;
 window.normalizeGuoxin = normalizeGuoxin;
 window.normalizePenghua = normalizePenghua;
+window.normalizeClients = normalizeClients;
 window.migrateDemandToGuoxin = migrateDemandToGuoxin;

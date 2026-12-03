@@ -764,6 +764,10 @@ function isRedField(el) {
   if (cd && !cd.hidden) {
     return el.matches('input[data-field="client"], input[data-field="title"], input[data-field="level"], textarea[data-field="skills"], textarea[data-field="note"]');
   }
+  const cards = el.closest('#form-cards');
+  if (cards && !cards.hidden) {
+    return el.matches('#role-editor input[data-field="title"], #role-editor input[data-field="team"], #role-editor textarea[data-field="note"], #role-editor input[data-field="progress"]');
+  }
   return false;
 }
 // Selection wholly inside one **...** span (the same pairs the board renders).

@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招聘看板</title>
-<link rel="stylesheet" href="board-shared.css?v=20261127-0940">
+<link rel="stylesheet" href="board-shared.css?v=20261203-0310">
+<style>
+  .red { color: #ff3b30; font-weight: 700; }
+  .role-title .red, .role-team .red, .role-note .red { color: #ff3b30; }
+</style>
 
 </head>
 <body>
@@ -66,6 +70,9 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+    function rich(s) {
+      return esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<span class="red">$1</span>').replace(/\n/g, '<br>');
+    }
 
     function roundClass(round) {
       return round === '一面' ? 'r1' : 'r2';
@@ -96,6 +103,11 @@
         : '0 岗';
       document.getElementById('role-hint').textContent = hint;
 
+      roles = roles.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
+        var d = (b.r.featured ? 1 : 0) - (a.r.featured ? 1 : 0);
+        return d || (a.i - b.i);
+      }).map(function (x) { return x.r; });
+
       BoardShared.renderInterviews(interviews);
 
       var roleList = document.getElementById('role-list');
@@ -103,13 +115,13 @@
         roleList.innerHTML = '<div class="empty-hint" style="grid-column:1/-1">暂无优先岗位</div>';
       } else {
         roleList.innerHTML = roles.map(function (role) {
-          var title = esc(role.title || '');
+          var title = rich(role.title || '');
           if (role.featured) {
             title += ' <span class="focus-pill">重点</span>';
           }
-          var note = role.note ? '<div class="role-note">' + esc(role.note) + '</div>' : '';
+          var note = role.note ? '<div class="role-note">' + rich(role.note) + '</div>' : '';
           var progress = role.progress
-            ? '<div class="role-note role-prog">进展：' + esc(role.progress) + '</div>'
+            ? '<div class="role-note role-prog">进展：' + rich(role.progress) + '</div>'
             : '';
           return (
             '<article class="role' + (role.featured ? ' featured' : '') + '">' +
@@ -118,7 +130,7 @@
                   '<span class="udot urgent"></span>' +
                   '<div>' +
                     '<div class="role-title">' + title + '</div>' +
-                    '<div class="role-team">' + esc(role.team || '') + '</div>' +
+                    '<div class="role-team">' + rich(role.team || '') + '</div>' +
                   '</div>' +
                 '</div>' +
               '</div>' +

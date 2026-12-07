@@ -144,7 +144,7 @@ const BoardTemplates = {
     boardWidthLandscape: 2600,
     defaultOrientation: 'portrait',
     formSelector: '#form-cards',
-    ocrUploads: { a: 'A · 优先岗位截图（招聘进度表）', b: 'B · 今日面试跟进截图' },
+    ocrUploads: { a: 'A · 优先岗位截图（招聘进度表）', b: 'B · 今天笔试/面试跟进截图' },
     // sample/empty only cover template-specific parts; date is shared
     ocrPrompt(hasA, hasB) {
       const parts = [];
@@ -162,7 +162,7 @@ const BoardTemplates = {
         parts.push('- featured = 「紧急程度」为「紧急」或「重点推进」（或标了重点/加急）时 true，「一般」或没有时 false');
         parts.push('「序号」列不需要返回。请把该表填入 roles。');
       }
-      if (hasB) parts.push('其中一张图是「今日面试跟进」：提取候选人姓名、轮次（一面、二面或笔试）、时间（when），填入 interviews；若图中有日期也可填 date。');
+      if (hasB) parts.push('其中一张图是「今天笔试/面试跟进」：提取候选人姓名、轮次（一面、二面或笔试）、时间（when），填入 interviews；若图中有日期也可填 date。');
       if (hasA && !hasB) parts.push('本次只有岗位表，interviews 请返回空数组 []，date 可空。');
       if (hasB && !hasA) parts.push('本次只有面试跟进图，roles 请返回空数组 []。');
       return parts.join('\n');

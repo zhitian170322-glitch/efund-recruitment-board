@@ -632,7 +632,7 @@
             <div class="ocr-file-hint" id="ocr-roles-hint">未选择</div>
           </div>
           <div class="ocr-file-box">
-            <div class="file-title">B · 今日面试跟进截图</div>
+            <div class="file-title">B · 今天笔试/面试跟进截图</div>
             <div class="paste-zone" tabindex="0" role="button" data-slot="b" aria-label="粘贴或拖入截图">
               <div class="pz-empty">点这里后 Ctrl+V 粘贴截图，或拖入图片</div>
               <div class="pz-thumb" hidden><img alt="截图预览"><button type="button" class="pz-remove" title="移除" aria-label="移除截图">×</button></div>
@@ -715,7 +715,7 @@
       </div>
 
       <div class="panel-section" id="iv-section">
-        <h2>今日面试跟进 <span class="count"><span id="iv-count">0</span> 人</span></h2>
+        <h2>今天笔试/面试跟进 <span class="count"><span id="iv-count">0</span> 人</span></h2>
         <div id="iv-editor"></div>
         <div class="section-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btn-add-iv">添加面试</button>
@@ -749,7 +749,7 @@
             <button type="button" class="btn btn-primary btn-sm" id="btn-add-gx">添加岗位组</button>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-gx-sample">载入示例</button>
           </div>
-          <p class="hint-tip">一个岗位组在看板上是一整块：岗位、当日招聘目标、薪资、年限、项目组在组头（岗位名可黄底）。每个子行有自己的重点描述、面试方式、详细地址、备注。组里可以有多条子行。笔试在上方「今日面试跟进」里选轮次，不在岗位行里勾选。</p>
+          <p class="hint-tip">一个岗位组在看板上是一整块：岗位、当日招聘目标、薪资、年限、项目组在组头（岗位名可黄底）。每个子行有自己的重点描述、面试方式、详细地址、备注。组里可以有多条子行。笔试在上方「今天笔试/面试跟进」里选轮次，不在岗位行里勾选。</p>
         </div>
       </div>
       <div id="form-penghua" hidden>
@@ -783,7 +783,7 @@
       </div>
       <div class="preview-stage" id="preview-stage">
         <div class="preview-frame-shell" id="frame-shell">
-          <iframe id="board-frame" src="board-template.html?v=20261207-0130" title="招聘看板预览"></iframe>
+          <iframe id="board-frame" src="board-template.html?v=20261207-0145" title="招聘看板预览"></iframe>
         </div>
       </div>
     </section>
@@ -804,7 +804,7 @@
     </form>
   </dialog>
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-  <script>window.BUILD_VERSION = "20261207-0130";</script>
+  <script>window.BUILD_VERSION = "20261207-0145";</script>
   <script>
     // 自动更新：index.html 可能被浏览器/Pages 缓存 10 分钟；发现新版本就刷新一次
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -815,10 +815,10 @@
       var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString());
     }).catch(function () {});
   </script>
-  <script src="templates.js?v=20261207-0130"></script>
-  <script src="app.js?v=20261207-0130"></script>
-  <script src="ocr.js?v=20261207-0130"></script>
-  <script src="export.js?v=20261207-0130"></script>
+  <script src="templates.js?v=20261207-0145"></script>
+  <script src="app.js?v=20261207-0145"></script>
+  <script src="ocr.js?v=20261207-0145"></script>
+  <script src="export.js?v=20261207-0145"></script>
   <script>
     // Fit iframe into preview shell
     window.fitPreview = fitPreview;

@@ -9,17 +9,17 @@ const GUOXIN_SAMPLE = {
   title: '当日需求重点(活跃岗位)-重点看“紧急状态”',
   groups: [
     { team: '', role: '产品经理', roleNote: '', highlight: true, target: '2', salary: '14-15.5', years: '3年以上', rows: [
-      { skills: '本科以上学历\n熟悉金融市场与产品体系，了解股票、基金、基金投顾等投资流程；\n关键词：内部管理、流程、代销、产品中心、基金，年龄30岁以下，多留意女性', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '余才-运营产品与质量组' },
-      { skills: '数据类产品---运营支持组(资讯数据组)', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '彭红江' }
+      { skills: '本科以上学历\n熟悉金融市场与产品体系，了解股票、基金、基金投顾等投资流程；\n关键词：内部管理、流程、代销、产品中心、基金，年龄30岁以下，多留意女性', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '余才-运营产品与质量组', exam: true },
+      { skills: '数据类产品---运营支持组(资讯数据组)', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '彭红江', exam: true }
     ] },
     { team: '', role: 'Java', roleNote: '（优先统招本科）', highlight: true, target: '4', salary: '13-16', years: '3年以上', rows: [
-      { skills: '1，负责资产配置、基金评价、量化股票策略投研工作平台等系统核心模块设计与开发。\n2，大专4年以上，28以上', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '燕振华' },
-      { skills: '**推高级需求（5年以上）**\n1. 优先有**大厂后端**相关经验，熟悉编译工具配置管理、 （非业务类开发经验）\n2. 开发语言：Java为主，具备扎实的Java基础能力。\n3. 有AI经验，33以下', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '庄晓雯\n（要求较高）' },
-      { skills: '**推高级需求（5年以上）**\n负责内部自研平台盘古技术运营平台、天机资源成本管理平台、鲁班运维一体化平台、防火墙策略管理平台的后台研发工作\n**具备AI编程相关技能，年龄：35岁以下**', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '邴昊天\n线上一面+线上笔试+**现场二面**' },
-      { skills: '1、资产托管部八爪鱼系统等自研系统的开发工作\n2、熟悉Java、vue、AI Coding\n3、**专科5年起**，本科3年起', interview: '线上笔试+线上面试', address: '福田购物公园地铁站', pm: '梁志财' }
+      { skills: '1，负责资产配置、基金评价、量化股票策略投研工作平台等系统核心模块设计与开发。\n2，大专4年以上，28以上', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '燕振华', exam: true },
+      { skills: '**推高级需求（5年以上）**\n1. 优先有**大厂后端**相关经验，熟悉编译工具配置管理、 （非业务类开发经验）\n2. 开发语言：Java为主，具备扎实的Java基础能力。\n3. 有AI经验，33以下', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '庄晓雯\n（要求较高）', exam: true },
+      { skills: '**推高级需求（5年以上）**\n负责内部自研平台盘古技术运营平台、天机资源成本管理平台、鲁班运维一体化平台、防火墙策略管理平台的后台研发工作\n**具备AI编程相关技能，年龄：35岁以下**', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '邴昊天\n线上一面+线上笔试+**现场二面**', exam: true },
+      { skills: '1、资产托管部八爪鱼系统等自研系统的开发工作\n2、熟悉Java、vue、AI Coding\n3、**专科5年起**，本科3年起', interview: '线上笔试+线上面试', address: '福田购物公园地铁站', pm: '梁志财', exam: true }
     ] },
     { team: '', role: 'Python', roleNote: '', highlight: true, target: '2', salary: '16-18', years: '5年以上', rows: [
-      { skills: '**推高级需求（5年以上）**\n1、自动化测试平台的测试开发工作\n2、有Java\\C++\\Python项目开发经验，有大型金融项目开发经验优先\n3、优先一本及以上学历，有华为、网易等大厂经验', interview: '线下笔试+线下面试', address: '罗湖（国信证券大厦）', pm: '张金苓' }
+      { skills: '**推高级需求（5年以上）**\n1、自动化测试平台的测试开发工作\n2、有Java\\C++\\Python项目开发经验，有大型金融项目开发经验优先\n3、优先一本及以上学历，有华为、网易等大厂经验', interview: '线下笔试+线下面试', address: '罗湖（国信证券大厦）', pm: '张金苓', exam: true }
     ] }
   ]
 };
@@ -65,7 +65,9 @@ function normalizeGuoxin(g) {
       team: T(x?.team), role: T(x?.role), roleNote: T(x?.roleNote), highlight: x?.highlight !== false,
       target: T(x?.target), salary: T(x?.salary), years: T(x?.years),
       rows: (Array.isArray(x?.rows) && x.rows.length ? x.rows : [{}]).map((r) => ({
-        skills: T(r?.skills), interview: T(r?.interview), address: T(r?.address), pm: T(r?.pm)
+        skills: T(r?.skills), interview: T(r?.interview), address: T(r?.address), pm: T(r?.pm),
+        // Absent on older saves. Do not infer from the word 笔试 inside interview text.
+        exam: r?.exam === true || r?.exam === 'true' || r?.exam === 1 || r?.exam === '1'
       }))
     })) : []
   };
@@ -188,10 +190,11 @@ const BoardTemplates = {
         'role = 岗位名称（如「产品经理」「Java」「Python」）；岗位格里括号补充说明（如「（优先统招本科）」）放 roleNote，不要并进 role。',
         'target = 当日招聘目标，salary = 薪资，years = 年限，team = 项目组（空着就空字符串）。',
         '每个子行：skills = 重点描述，interview = 面试方式，address = 详细地址，pm = 备注（可含人名，也可含其他说明，换行保留）。',
-        '面试方式、详细地址如果是合并单元格覆盖多行，请复制到它覆盖的每一行。',
+        'exam = 该行是否含笔试：面试方式里写了「笔试」（线上笔试、线下笔试都算）时 true，否则 false。',
+        '面试方式、详细地址如果是合并单元格覆盖多行，请复制到它覆盖的每一行，exam 也按每一行分别填写。',
         '原图中红色字体的文字，用 **两个星号** 包起来，例如「**推高级需求（5年以上）**」「优先有**大厂后端**相关经验」「线上笔试+**现场二面**」。黄底岗位名不要加星号。',
         'JSON 结构必须严格为：',
-        '{"date":"","title":"","groups":[{"team":"","role":"","roleNote":"","target":"","salary":"","years":"","rows":[{"skills":"","interview":"","address":"","pm":""}]}]}'
+        '{"date":"","title":"","groups":[{"team":"","role":"","roleNote":"","target":"","salary":"","years":"","rows":[{"skills":"","interview":"","address":"","pm":"","exam":false}]}]}'
       ].join('\n');
     }
   },

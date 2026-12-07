@@ -472,6 +472,18 @@
   .gx-row { border: 1px solid rgba(0,0,0,.06); border-radius: 12px; padding: 10px 12px; background: #fff; }
   .gx-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   .gx-row textarea { min-height: 44px; }
+  .gx-exam-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d1d1f;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .gx-exam-check input { width: auto; margin: 0; }
 
   .seg { display: inline-flex; background: #e8e8ed; border-radius: 10px; padding: 3px; gap: 2px; }
   .seg button { border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; padding: 6px 18px; border-radius: 8px; cursor: pointer; color: #1d1d1f; }
@@ -749,7 +761,7 @@
             <button type="button" class="btn btn-primary btn-sm" id="btn-add-gx">添加岗位组</button>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-gx-sample">载入示例</button>
           </div>
-          <p class="hint-tip">一个岗位组在看板上是一整块：岗位、当日招聘目标、薪资、年限、项目组在组头（岗位名可黄底）。每个子行有自己的重点描述、面试方式、详细地址、备注。组里可以有多条子行。</p>
+          <p class="hint-tip">一个岗位组在看板上是一整块：岗位、当日招聘目标、薪资、年限、项目组在组头（岗位名可黄底）。每个子行有自己的重点描述、面试方式、详细地址、备注。面试方式上可勾选「笔试」，勾上后看板上会标出笔试；不勾选时，原来写在面试方式里的文字保持原样。组里可以有多条子行。</p>
         </div>
       </div>
       <div id="form-penghua" hidden>
@@ -783,7 +795,7 @@
       </div>
       <div class="preview-stage" id="preview-stage">
         <div class="preview-frame-shell" id="frame-shell">
-          <iframe id="board-frame" src="board-template.html?v=20261203-0310" title="招聘看板预览"></iframe>
+          <iframe id="board-frame" src="board-template.html?v=20261207-0115" title="招聘看板预览"></iframe>
         </div>
       </div>
     </section>
@@ -804,7 +816,7 @@
     </form>
   </dialog>
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-  <script>window.BUILD_VERSION = "20261203-0310";</script>
+  <script>window.BUILD_VERSION = "20261207-0115";</script>
   <script>
     // 自动更新：index.html 可能被浏览器/Pages 缓存 10 分钟；发现新版本就刷新一次
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -815,10 +827,10 @@
       var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString());
     }).catch(function () {});
   </script>
-  <script src="templates.js?v=20261203-0310"></script>
-  <script src="app.js?v=20261203-0310"></script>
-  <script src="ocr.js?v=20261203-0310"></script>
-  <script src="export.js?v=20261203-0310"></script>
+  <script src="templates.js?v=20261207-0115"></script>
+  <script src="app.js?v=20261207-0115"></script>
+  <script src="ocr.js?v=20261207-0115"></script>
+  <script src="export.js?v=20261207-0115"></script>
   <script>
     // Fit iframe into preview shell
     window.fitPreview = fitPreview;

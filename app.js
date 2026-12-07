@@ -520,7 +520,11 @@ function gxRowHTML(r, gi, ri, total) {
         </div>
         <div class="field-row"><label>重点描述</label><textarea data-f="skills" rows="3">${escapeText(r.skills)}</textarea></div>
         <div class="field-row three-even">
-          <div><label>面试方式</label><textarea data-f="interview" rows="2">${escapeText(r.interview)}</textarea></div>
+          <div>
+            <label>面试方式</label>
+            <label class="gx-exam-check"><input type="checkbox" data-f="exam"${r.exam ? ' checked' : ''}> 笔试</label>
+            <textarea data-f="interview" rows="2">${escapeText(r.interview)}</textarea>
+          </div>
           <div><label>详细地址</label><textarea data-f="address" rows="2">${escapeText(r.address)}</textarea></div>
           <div><label>备注</label><textarea data-f="pm" rows="2">${escapeText(r.pm)}</textarea></div>
         </div>
@@ -561,7 +565,10 @@ function collectGuoxinFromForm() {
       highlight: !!card.querySelector('[data-gf="highlight"]')?.checked,
       rows: Array.from(card.querySelectorAll('.gx-row')).map((row) => {
         const w = (f) => (row.querySelector(`[data-f="${f}"]`)?.value || '');
-        return { skills: w('skills'), interview: w('interview'), address: w('address'), pm: w('pm') };
+        return {
+          skills: w('skills'), interview: w('interview'), address: w('address'), pm: w('pm'),
+          exam: !!row.querySelector('[data-f="exam"]')?.checked
+        };
       })
     };
   });
@@ -1271,7 +1278,7 @@ function bindEvents() {
   $('#client-dialog-form')?.addEventListener('submit', confirmAddClient);
   $('#btn-client-dialog-cancel')?.addEventListener('click', () => $('#client-dialog').close());
   $('#btn-add-gx')?.addEventListener('click', () => guoxinMutate((gs) => {
-    gs.push({ team: '', role: '', roleNote: '', highlight: true, target: '', salary: '', years: '', rows: [{ skills: '', interview: '', address: '', pm: '' }] });
+    gs.push({ team: '', role: '', roleNote: '', highlight: true, target: '', salary: '', years: '', rows: [{ skills: '', interview: '', address: '', pm: '', exam: false }] });
   }));
   $('#btn-gx-sample')?.addEventListener('click', loadGuoxinSample);
   $('#btn-gx-red')?.addEventListener('mousedown', (e) => e.preventDefault()); // keep selection
@@ -1297,7 +1304,7 @@ function bindEvents() {
         case 'gx-down': guoxinMutate((gs) => mv(gs, gi, gi + 1)); break;
         case 'gx-row-add': guoxinMutate((gs) => {
           const rows = gs[gi].rows; const last = rows[rows.length - 1] || {};
-          rows.push({ skills: '', interview: last.interview || '', address: last.address || '', pm: '' });
+          rows.push({ skills: '', interview: last.interview || '', address: last.address || '', pm: '', exam: !!last.exam });
         }); break;
         case 'gx-row-del': guoxinMutate((gs) => { if (gs[gi].rows.length > 1) gs[gi].rows.splice(ri, 1); }); break;
         case 'gx-row-up': guoxinMutate((gs) => mv(gs[gi].rows, ri, ri - 1)); break;

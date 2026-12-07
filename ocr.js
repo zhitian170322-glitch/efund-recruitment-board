@@ -71,7 +71,7 @@ function buildOcrPrompt(hasRoles, hasIv) {
     parts.push('其中一张图是「优先岗位 / 招聘进度表」：把列映射为 title=岗位、team=团队、note=用人经理偏好（或备注要求）、progress=进展；若有重点/加急可设 featured=true，否则 false。请把该表填入 roles。');
   }
   if (hasIv) {
-    parts.push('其中一张图是「今日面试跟进」：提取候选人姓名、轮次（一面、二面或笔试）、时间（when），填入 interviews；若图中有日期也可填 date。');
+    parts.push('其中一张图是「今天笔试/面试跟进」：提取候选人姓名、轮次（一面、二面或笔试）、时间（when），填入 interviews；若图中有日期也可填 date。');
   }
   if (hasRoles && !hasIv) {
     parts.push('本次只有岗位表，interviews 请返回空数组 []，date 可空。');

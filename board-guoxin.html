@@ -124,6 +124,18 @@
   .gx-box { background: #f5f5f7; border-radius: 16px; padding: 12px 14px; min-width: 0; }
   .gx-card.hot .gx-box { background: rgba(255,255,255,.72); }
   .gx-box .v { font-size: 24px; font-weight: 700; color: #1d1d1f; line-height: 1.4; word-break: break-word; }
+  .gx-exam {
+    display: inline-block;
+    margin: 0 6px 2px 0;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: #fff4e5;
+    color: #c93400;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.45;
+    vertical-align: baseline;
+  }
   .muted { color: #aeaeb2; font-weight: 600; }
   .gx-empty {
     background: #fff;
@@ -197,10 +209,17 @@
   function plain(s){return String(s||'').replace(/\*\*/g,'');}
   function num(s){var m=plain(s).match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0;}
   function rowHot(r){return /\*\*/.test([r&&r.skills,r&&r.interview,r&&r.address,r&&r.pm].join('\n'));}
+  function examOn(r){return !!(r&&(r.exam===true||r.exam==='true'||r.exam===1||r.exam==='1'));}
+  function interviewCell(r){
+    var text=r&&r.interview?rich(r.interview):'';
+    var pill=examOn(r)?'<span class="gx-exam">笔试</span>':'';
+    if(!pill&&!text) return '<span class="muted">—</span>';
+    return pill+(pill&&text?' ':'')+text;
+  }
   function showOr(html){return html || '<span class="muted">—</span>';}
   function renderBoard(data){
     data=data||{}; var g=data.guoxin||{};
-    var groups=(Array.isArray(g.groups)?g.groups:[]).filter(function(x){return x&&(x.role||x.team||x.target||(x.rows||[]).some(function(r){return r&&(r.skills||r.pm||r.interview||r.address);}));});
+    var groups=(Array.isArray(g.groups)?g.groups:[]).filter(function(x){return x&&(x.role||x.team||x.target||(x.rows||[]).some(function(r){return r&&(r.skills||r.pm||r.interview||r.address||examOn(r));}));});
     document.getElementById('board-title').textContent=(data.client||'')+'招聘看板';
     document.getElementById('board-date').textContent=data.date||'—';
     document.title=(data.client||'')+'招聘看板 · '+(data.date||'');
@@ -244,7 +263,7 @@
           +'<div class="gx-idx">'+(rows.length>1?(i+1)+'/'+rows.length:String(i+1))+'</div></div>'
           +'<div class="gx-skills"><span class="k">重点描述</span>'+showOr(r.skills?rich(r.skills):'')+'</div>'
           +'<div class="gx-pair">'
-          +'<div class="gx-box"><span class="k">面试方式</span><div class="v">'+showOr(r.interview?rich(r.interview):'')+'</div></div>'
+          +'<div class="gx-box"><span class="k">面试方式</span><div class="v">'+interviewCell(r)+'</div></div>'
           +'<div class="gx-box"><span class="k">详细地址</span><div class="v">'+showOr(r.address?rich(r.address):'')+'</div></div>'
           +'</div></article>';
       }).join('');

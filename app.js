@@ -376,7 +376,7 @@ function collectStateFromForm() {
   const date = dateEl ? (dateEl.value ? isoToCN(dateEl.value) : todayCN()) : (state.date || todayCN());
   const interviews = $$('#iv-editor .item-card').map((card) => ({
     name: (card.querySelector('[data-field="name"]')?.value || '').trim(),
-    round: card.querySelector('[data-field="round"]')?.value || '一面',
+    round: normRound(card.querySelector('[data-field="round"]')?.value),
     when: (card.querySelector('[data-field="when"]')?.value || '').trim()
   }));
   const roles = $$('#role-editor .item-card').map((card) => ({
@@ -416,8 +416,11 @@ function collectStateFromForm() {
   return state;
 }
 
+function normRound(v) {
+  return v === '二面' || v === '笔试' ? v : '一面';
+}
 function ivCardHTML(iv, idx) {
-  const round = iv.round === '二面' ? '二面' : '一面';
+  const round = normRound(iv.round);
   return `
     <div class="item-card" data-idx="${idx}">
       <div class="item-card-head">
@@ -434,6 +437,7 @@ function ivCardHTML(iv, idx) {
           <select data-field="round">
             <option value="一面"${round === '一面' ? ' selected' : ''}>一面</option>
             <option value="二面"${round === '二面' ? ' selected' : ''}>二面</option>
+            <option value="笔试"${round === '笔试' ? ' selected' : ''}>笔试</option>
           </select>
         </div>
         <div>
@@ -520,11 +524,7 @@ function gxRowHTML(r, gi, ri, total) {
         </div>
         <div class="field-row"><label>重点描述</label><textarea data-f="skills" rows="3">${escapeText(r.skills)}</textarea></div>
         <div class="field-row three-even">
-          <div>
-            <label>面试方式</label>
-            <label class="gx-exam-check"><input type="checkbox" data-f="exam"${r.exam ? ' checked' : ''}> 笔试</label>
-            <textarea data-f="interview" rows="2">${escapeText(r.interview)}</textarea>
-          </div>
+          <div><label>面试方式</label><textarea data-f="interview" rows="2">${escapeText(r.interview)}</textarea></div>
           <div><label>详细地址</label><textarea data-f="address" rows="2">${escapeText(r.address)}</textarea></div>
           <div><label>备注</label><textarea data-f="pm" rows="2">${escapeText(r.pm)}</textarea></div>
         </div>
@@ -565,10 +565,7 @@ function collectGuoxinFromForm() {
       highlight: !!card.querySelector('[data-gf="highlight"]')?.checked,
       rows: Array.from(card.querySelectorAll('.gx-row')).map((row) => {
         const w = (f) => (row.querySelector(`[data-f="${f}"]`)?.value || '');
-        return {
-          skills: w('skills'), interview: w('interview'), address: w('address'), pm: w('pm'),
-          exam: !!row.querySelector('[data-f="exam"]')?.checked
-        };
+        return { skills: w('skills'), interview: w('interview'), address: w('address'), pm: w('pm') };
       })
     };
   });
@@ -1278,7 +1275,7 @@ function bindEvents() {
   $('#client-dialog-form')?.addEventListener('submit', confirmAddClient);
   $('#btn-client-dialog-cancel')?.addEventListener('click', () => $('#client-dialog').close());
   $('#btn-add-gx')?.addEventListener('click', () => guoxinMutate((gs) => {
-    gs.push({ team: '', role: '', roleNote: '', highlight: true, target: '', salary: '', years: '', rows: [{ skills: '', interview: '', address: '', pm: '', exam: false }] });
+    gs.push({ team: '', role: '', roleNote: '', highlight: true, target: '', salary: '', years: '', rows: [{ skills: '', interview: '', address: '', pm: '' }] });
   }));
   $('#btn-gx-sample')?.addEventListener('click', loadGuoxinSample);
   $('#btn-gx-red')?.addEventListener('mousedown', (e) => e.preventDefault()); // keep selection
@@ -1304,7 +1301,7 @@ function bindEvents() {
         case 'gx-down': guoxinMutate((gs) => mv(gs, gi, gi + 1)); break;
         case 'gx-row-add': guoxinMutate((gs) => {
           const rows = gs[gi].rows; const last = rows[rows.length - 1] || {};
-          rows.push({ skills: '', interview: last.interview || '', address: last.address || '', pm: '', exam: !!last.exam });
+          rows.push({ skills: '', interview: last.interview || '', address: last.address || '', pm: '' });
         }); break;
         case 'gx-row-del': guoxinMutate((gs) => { if (gs[gi].rows.length > 1) gs[gi].rows.splice(ri, 1); }); break;
         case 'gx-row-up': guoxinMutate((gs) => mv(gs[gi].rows, ri, ri - 1)); break;
@@ -1489,7 +1486,7 @@ function mergeOcrInto(base, parsed, meta) {
   if (meta.hasIv && Array.isArray(parsed.interviews)) {
     out.interviews = parsed.interviews.map((iv) => ({
       name: String(iv?.name || '').trim(),
-      round: iv?.round === '二面' ? '二面' : '一面',
+      round: normRound(iv?.round),
       when: String(iv?.when || '').trim()
     }));
   }

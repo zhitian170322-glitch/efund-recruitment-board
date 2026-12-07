@@ -64,14 +64,14 @@ function buildOcrPrompt(hasRoles, hasIv) {
   const parts = [];
   parts.push('你是招聘看板信息提取助手。请从用户上传的招聘看板截图中提取内容，只返回 JSON，不要解释，不要用 markdown 代码块。');
   parts.push('不要编造；截图里没有的字段留空字符串或空数组。');
-  parts.push('轮次只能是「一面」或「二面」。不要提取「需求人数」。');
+  parts.push('轮次只能是「一面」「二面」或「笔试」。不要提取「需求人数」。');
   parts.push('JSON 结构必须严格为：');
-  parts.push('{"date":"2026年10月14日或空字符串","interviews":[{"name":"","round":"一面|二面","when":""}],"roles":[{"title":"","team":"","note":"","progress":"","featured":false}]}');
+  parts.push('{"date":"2026年10月14日或空字符串","interviews":[{"name":"","round":"一面|二面|笔试","when":""}],"roles":[{"title":"","team":"","note":"","progress":"","featured":false}]}');
   if (hasRoles) {
     parts.push('其中一张图是「优先岗位 / 招聘进度表」：把列映射为 title=岗位、team=团队、note=用人经理偏好（或备注要求）、progress=进展；若有重点/加急可设 featured=true，否则 false。请把该表填入 roles。');
   }
   if (hasIv) {
-    parts.push('其中一张图是「今日面试跟进」：提取候选人姓名、一面/二面、时间（when），填入 interviews；若图中有日期也可填 date。');
+    parts.push('其中一张图是「今日面试跟进」：提取候选人姓名、轮次（一面、二面或笔试）、时间（when），填入 interviews；若图中有日期也可填 date。');
   }
   if (hasRoles && !hasIv) {
     parts.push('本次只有岗位表，interviews 请返回空数组 []，date 可空。');
@@ -148,7 +148,7 @@ function normalizeParsed(raw) {
   if (Array.isArray(raw.interviews)) {
     out.interviews = raw.interviews.map((iv) => ({
       name: String(iv?.name || '').trim(),
-      round: iv?.round === '二面' ? '二面' : '一面',
+      round: iv?.round === '二面' || iv?.round === '笔试' ? iv.round : '一面',
       when: String(iv?.when || '').trim()
     })).filter((iv) => iv.name || iv.when);
   }

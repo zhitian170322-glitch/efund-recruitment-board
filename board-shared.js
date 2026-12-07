@@ -1,8 +1,9 @@
 // 易方达 / 国信 / 鹏华 看板共用：入职庆祝 + 今日面试跟进（同一份渲染代码，保证各模板一致）
 (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function roundClass(round) { return round === '一面' ? 'r1' : 'r2'; }
-  function roundAccent(round) { return round === '一面' ? 'round-r1' : 'round-r2'; }
+  function roundKind(round) { return round === '二面' || round === '笔试' ? round : '一面'; }
+  function roundClass(round) { var k = roundKind(round); return k === '一面' ? 'r1' : (k === '笔试' ? 'exam' : 'r2'); }
+  function roundAccent(round) { var k = roundKind(round); return k === '一面' ? 'round-r1' : (k === '笔试' ? 'round-exam' : 'round-r2'); }
   function ivColumns(n) { if (n <= 1) return '1fr'; if (n === 2) return '1fr 1fr'; return '1fr 1fr 1fr'; }
   function renderInterviews(interviews) {
     document.getElementById('iv-hint').textContent = interviews.length + ' 人';
@@ -12,7 +13,7 @@
         ivList.innerHTML = '<div class="empty-hint">暂无今日面试</div>';
       } else {
         ivList.innerHTML = interviews.map(function (iv) {
-          var round = iv.round === '一面' ? '一面' : '二面';
+          var round = roundKind(iv.round);
           return (
             '<article class="iv ' + roundAccent(round) + '">' +
               '<div class="iv-accent" aria-hidden="true"></div>' +

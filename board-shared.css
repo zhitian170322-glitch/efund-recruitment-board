@@ -191,6 +191,7 @@
 
   .iv.round-r2 .iv-accent { background: var(--link); width: 5px; }
   .iv.round-r1 .iv-accent { background: var(--medium); width: 5px; }
+  .iv.round-exam .iv-accent { background: #af52de; width: 5px; }
 
   .iv-body {
     flex: 1;
@@ -230,6 +231,7 @@
 
   .iv-pill.r2 { background: var(--link); }
   .iv-pill.r1 { background: var(--medium); }
+  .iv-pill.exam { background: #af52de; }
 
   .iv-when {
     font-size: 26px;

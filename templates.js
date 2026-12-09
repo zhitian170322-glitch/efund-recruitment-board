@@ -8,17 +8,17 @@
 const GUOXIN_SAMPLE = {
   title: '当日需求重点(活跃岗位)-重点看“紧急状态”',
   groups: [
-    { team: '', role: '产品经理', roleNote: '', highlight: true, target: '2', salary: '14-15.5', years: '3年以上', rows: [
-      { skills: '本科以上学历\n熟悉金融市场与产品体系，了解股票、基金、基金投顾等投资流程；\n关键词：内部管理、流程、代销、产品中心、基金，年龄30岁以下，多留意女性', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '余才-运营产品与质量组' },
-      { skills: '数据类产品---运营支持组(资讯数据组)', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '彭红江' }
+    { team: '', role: '产品经理', roleNote: '', target: '2', salary: '14-15.5', years: '3年以上', rows: [
+      { skills: '本科以上学历\n熟悉金融市场与产品体系，了解股票、基金、基金投顾等投资流程；\n关键词：内部管理、流程、代销、产品中心、基金，年龄30岁以下，多留意女性', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '余才-运营产品与质量组', highlight: false },
+      { skills: '数据类产品---运营支持组(资讯数据组)', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '彭红江', highlight: true }
     ] },
-    { team: '', role: 'Java', roleNote: '（优先统招本科）', highlight: true, target: '4', salary: '13-16', years: '3年以上', rows: [
-      { skills: '1，负责资产配置、基金评价、量化股票策略投研工作平台等系统核心模块设计与开发。\n2，大专4年以上，28以上', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '燕振华' },
-      { skills: '**推高级需求（5年以上）**\n1. 优先有**大厂后端**相关经验，熟悉编译工具配置管理、 （非业务类开发经验）\n2. 开发语言：Java为主，具备扎实的Java基础能力。\n3. 有AI经验，33以下', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '庄晓雯\n（要求较高）' },
+    { team: '', role: 'Java', roleNote: '（优先统招本科）', target: '4', salary: '13-16', years: '3年以上', rows: [
+      { skills: '1，负责资产配置、基金评价、量化股票策略投研工作平台等系统核心模块设计与开发。\n2，大专4年以上，28以上', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '燕振华', highlight: false },
+      { skills: '**推高级需求（5年以上）**\n1. 优先有**大厂后端**相关经验，熟悉编译工具配置管理、 （非业务类开发经验）\n2. 开发语言：Java为主，具备扎实的Java基础能力。\n3. 有AI经验，33以下', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '庄晓雯\n（要求较高）', highlight: true },
       { skills: '**推高级需求（5年以上）**\n负责内部自研平台盘古技术运营平台、天机资源成本管理平台、鲁班运维一体化平台、防火墙策略管理平台的后台研发工作\n**具备AI编程相关技能，年龄：35岁以下**', interview: '线上笔试+线上面试', address: '罗湖（国信证券大厦）', pm: '邴昊天\n线上一面+线上笔试+**现场二面**' },
       { skills: '1、资产托管部八爪鱼系统等自研系统的开发工作\n2、熟悉Java、vue、AI Coding\n3、**专科5年起**，本科3年起', interview: '线上笔试+线上面试', address: '福田购物公园地铁站', pm: '梁志财' }
     ] },
-    { team: '', role: 'Python', roleNote: '', highlight: true, target: '2', salary: '16-18', years: '5年以上', rows: [
+    { team: '', role: 'Python', roleNote: '', target: '2', salary: '16-18', years: '5年以上', rows: [
       { skills: '**推高级需求（5年以上）**\n1、自动化测试平台的测试开发工作\n2、有Java\\C++\\Python项目开发经验，有大型金融项目开发经验优先\n3、优先一本及以上学历，有华为、网易等大厂经验', interview: '线下笔试+线下面试', address: '罗湖（国信证券大厦）', pm: '张金苓' }
     ] }
   ]
@@ -62,10 +62,11 @@ function normalizeGuoxin(g) {
   return {
     title: typeof g.title === 'string' ? g.title : '当日需求重点(活跃岗位)-重点看“紧急状态”',
     groups: Array.isArray(g.groups) ? g.groups.map((x) => ({
-      team: T(x?.team), role: T(x?.role), roleNote: T(x?.roleNote), highlight: x?.highlight !== false,
+      team: T(x?.team), role: T(x?.role), roleNote: T(x?.roleNote),
       target: T(x?.target), salary: T(x?.salary), years: T(x?.years),
       rows: (Array.isArray(x?.rows) && x.rows.length ? x.rows : [{}]).map((r) => ({
-        skills: T(r?.skills), interview: T(r?.interview), address: T(r?.address), pm: T(r?.pm)
+        skills: T(r?.skills), interview: T(r?.interview), address: T(r?.address), pm: T(r?.pm),
+        highlight: r?.highlight === true || r?.highlight === 'true' || r?.highlight === 1 || r?.highlight === '1'
       }))
     })) : []
   };
@@ -77,7 +78,7 @@ function migrateDemandToGuoxin(demand) {
   const groups = [];
   d.rows.forEach((r) => {
     let g = groups[groups.length - 1];
-    if (!g || g.role !== r.role) { g = { team: '', role: r.role, roleNote: '', highlight: true, target: 0, _hasNum: false, salary: '', years: '', rows: [] }; groups.push(g); }
+    if (!g || g.role !== r.role) { g = { team: '', role: r.role, roleNote: '', target: 0, _hasNum: false, salary: '', years: '', rows: [] }; groups.push(g); }
     const n = parseFloat(r.daily);
     if (!isNaN(n)) { g.target += n; g._hasNum = true; }
     const extra = [];

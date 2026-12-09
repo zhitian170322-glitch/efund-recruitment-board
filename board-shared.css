@@ -232,6 +232,9 @@
   .iv-pill.r2 { background: var(--link); }
   .iv-pill.r1 { background: var(--medium); }
   .iv-pill.exam { background: #af52de; }
+  .fs-lg { font-size: 1.38em; }
+  .fs-sm { font-size: 0.76em; }
+  .iv-name .red, .iv-when .red { color: #ff3b30; }
 
   .iv-when {
     font-size: 26px;
@@ -375,7 +378,12 @@
 
   /* 横屏（每个客户可选）：宽画布 + 更多列 */
   body.landscape .wrap { max-width: none; width: auto; }
-  body.landscape .interviews { grid-template-columns: repeat(6, 1fr) !important; }
+  body.landscape .interviews { gap: 22px; }
+  body.landscape .interviews-block .section-head h2 { font-size: 48px; }
+  body.landscape .iv { min-height: 168px; padding: 28px 28px 24px 24px; }
+  body.landscape .iv-name { font-size: 52px; }
+  body.landscape .iv-when { font-size: 32px; }
+  body.landscape .iv-pill { font-size: 22px; min-width: 84px; padding: 6px 16px; }
   body.landscape .roles { grid-template-columns: repeat(4, 1fr); }
 
   /* 待入职（易方达看板专用） */

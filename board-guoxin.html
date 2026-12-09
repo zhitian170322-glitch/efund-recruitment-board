@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招聘看板</title>
-<link rel="stylesheet" href="board-shared.css?v=20261207-0130">
+<link rel="stylesheet" href="board-shared.css?v=20261209-0115">
 <style>
   .wrap { max-width: none; }
   .summary {
@@ -45,7 +45,12 @@
     padding: 24px 28px 22px;
     margin-bottom: 16px;
   }
-  .gx-group.hl .gx-head { border-top-color: #ffd60a; }
+  .gx-group.hl {
+    border: 5px solid #ff3b30;
+    border-radius: 32px;
+    padding: 8px;
+  }
+  .gx-group.hl .gx-head { border-top-color: #ff3b30; }
   .gx-namewrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
   .gx-name {
     font-size: 60px;
@@ -54,11 +59,7 @@
     line-height: 1.08;
     color: #000;
   }
-  .gx-group.hl .gx-name {
-    background: #ffe14a;
-    border-radius: 14px;
-    padding: 2px 14px 6px;
-  }
+  .gx-group.hl .gx-name { color: #1d1d1f; }
   .gx-role-note { font-size: 28px; font-weight: 700; color: #1d1d1f; }
   .gx-pieces {
     background: #f5f5f7;
@@ -135,9 +136,13 @@
     font-size: 28px;
     font-weight: 600;
   }
-  body.landscape .gx-cards { grid-template-columns: 1fr 1fr 1fr; }
-  body.landscape .gx-name { font-size: 64px; }
-  body.landscape .gx-skills { font-size: 30px; }
+  body.landscape .gx-cards { grid-template-columns: repeat(auto-fit, minmax(640px, 1fr)); gap: 22px; }
+  body.landscape .gx-name { font-size: 72px; }
+  body.landscape .gx-role-note { font-size: 32px; }
+  body.landscape .gx-skills { font-size: 36px; }
+  body.landscape .gx-who .v { font-size: 42px; }
+  body.landscape .gx-box .v { font-size: 28px; }
+  body.landscape .gx-groups { gap: 36px; }
 </style>
 </head>
 <body>
@@ -149,7 +154,7 @@
     <section class="summary">
       <div>
         <div class="summary-title" id="sum-title"></div>
-        <div class="summary-legend">黄底是岗位名；红字、红顶卡片是紧急或强调</div>
+        <div class="summary-legend">红框是重点岗位；红字、红顶卡片是紧急或强调</div>
       </div>
       <div class="summary-stats">
         <div class="stat"><b id="sum-roles">0</b><span>岗位</span></div>
@@ -190,10 +195,16 @@
     </section>
     <footer>数据来自招聘需求表</footer>
   </div>
-<script src="board-shared.js?v=20261207-0130"></script>
+<script src="board-shared.js?v=20261209-0115"></script>
 <script>
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function rich(s){return esc(s).replace(/\*\*([\s\S]+?)\*\*/g,'<span class="red">$1</span>').replace(/\n/g,'<br>');}
+  function rich(s){
+    return esc(s)
+      .replace(/\{\{大\}\}([\s\S]+?)\{\{\/大\}\}/g,'<span class="fs-lg">$1</span>')
+      .replace(/\{\{小\}\}([\s\S]+?)\{\{\/小\}\}/g,'<span class="fs-sm">$1</span>')
+      .replace(/\*\*([\s\S]+?)\*\*/g,'<span class="red">$1</span>')
+      .replace(/\n/g,'<br>');
+  }
   function plain(s){return String(s||'').replace(/\*\*/g,'');}
   function num(s){var m=plain(s).match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0;}
   function rowHot(r){return /\*\*/.test([r&&r.skills,r&&r.interview,r&&r.address,r&&r.pm].join('\n'));}
@@ -224,7 +235,7 @@
     var ivBlock=document.getElementById('iv-block');
     if(ivBlock) ivBlock.hidden=!ivs.length;
     if(ivs.length) BoardShared.renderInterviews(ivs);
-    // Preview/export only: 岗位格黄色高亮（重点）groups first. Not sorted by **标红** inside a description.
+    // Preview/export only: 重点岗位 (red border) first. Not sorted by **标红** or font size inside a description.
     groups=groups.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){
       var d=(b.x.highlight!==false?1:0)-(a.x.highlight!==false?1:0);
       return d||(a.i-b.i);

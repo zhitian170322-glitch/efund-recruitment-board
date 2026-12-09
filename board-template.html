@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招聘看板</title>
-<link rel="stylesheet" href="board-shared.css?v=20261207-0130">
+<link rel="stylesheet" href="board-shared.css?v=20261209-0115">
 <style>
   .red { color: #ff3b30; font-weight: 700; }
   .role-title .red, .role-team .red, .role-note .red { color: #ff3b30; }
@@ -61,7 +61,7 @@
 
     <footer>数据来自招聘进度表</footer>
   </div>
-  <script src="board-shared.js?v=20261207-0130"></script>
+  <script src="board-shared.js?v=20261209-0115"></script>
   <script>
     function esc(s) {
       return String(s == null ? '' : s)
@@ -71,7 +71,11 @@
         .replace(/"/g, '&quot;');
     }
     function rich(s) {
-      return esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<span class="red">$1</span>').replace(/\n/g, '<br>');
+      return esc(s)
+        .replace(/\{\{大\}\}([\s\S]+?)\{\{\/大\}\}/g, '<span class="fs-lg">$1</span>')
+        .replace(/\{\{小\}\}([\s\S]+?)\{\{\/小\}\}/g, '<span class="fs-sm">$1</span>')
+        .replace(/\*\*([\s\S]+?)\*\*/g, '<span class="red">$1</span>')
+        .replace(/\n/g, '<br>');
     }
 
     function roundClass(round) {
@@ -90,6 +94,7 @@
 
     function renderBoard(data) {
       data = data || { date: '', interviews: [], roles: [] };
+      BoardShared.applyOrientation(data);
       var interviews = (Array.isArray(data.interviews) ? data.interviews : []).filter(function (iv) { return iv && String(iv.name || '').trim(); });
       var roles = (Array.isArray(data.roles) ? data.roles : []).filter(function (r) { return r && (String(r.title || '').trim() || String(r.team || '').trim()); });
 
@@ -141,7 +146,6 @@
       }
 
 
-      BoardShared.applyOrientation(data);
       BoardShared.renderCelebrate(data);
       BoardShared.renderPending(data);
 

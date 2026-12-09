@@ -141,7 +141,10 @@
     font-size: 28px;
     font-weight: 600;
   }
-  body.landscape .ph-grid { grid-template-columns: 1fr 1fr 1fr; }
+  body.landscape .ph-grid.c1 { grid-template-columns: 1fr; }
+  body.landscape .ph-grid.c2,
+  body.landscape .ph-grid.c4 { grid-template-columns: 1fr 1fr; }
+  body.landscape .ph-grid.c3 { grid-template-columns: 1fr 1fr 1fr; }
   body.landscape .ph-title { font-size: 48px; }
 </style>
 </head>
@@ -265,6 +268,7 @@
         var d = (isUrgent(b.r.urgency) ? 1 : 0) - (isUrgent(a.r.urgency) ? 1 : 0);
         return d || (a.i - b.i);
       }).map(function (x) { return x.r; });
+      list.className = 'ph-grid ' + (roles.length <= 1 ? 'c1' : roles.length === 2 ? 'c2' : roles.length === 4 ? 'c4' : 'c3');
       list.innerHTML = roles.map(function (r) {
         var hot = isUrgent(r.urgency);
         var title = String(r.title || '').trim() ? esc(r.title) : '<span class="muted">未命名岗位</span>';

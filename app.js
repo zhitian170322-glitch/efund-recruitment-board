@@ -551,7 +551,7 @@ function gxGroupHTML(g, gi, total) {
         <div><label>薪资</label><input type="text" data-gf="salary" value="${escapeAttr(g.salary)}"></div>
         <div><label>年限</label><input type="text" data-gf="years" value="${escapeAttr(g.years)}"></div>
       </div>
-      <div class="field-row check"><label><input type="checkbox" data-gf="highlight"${g.highlight ? ' checked' : ''}> 岗位格黄色高亮</label></div>
+      <div class="field-row check"><label><input type="checkbox" data-gf="highlight"${g.highlight ? ' checked' : ''}> 重点岗位</label></div>
       <div class="gx-rows">${g.rows.map((r, ri) => gxRowHTML(r, gi, ri, g.rows.length)).join('')}</div>
       <div class="section-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="gx-row-add">+ 添加子行</button></div>
     </div>`;
@@ -757,6 +757,7 @@ function loadClientsSample() {
 
 function isRedField(el) {
   if (!el || !el.matches || el.disabled || el.readOnly) return false;
+  if (el.closest('#iv-editor') && el.matches('input[data-field="name"], input[data-field="when"]')) return true;
   const form = el.closest('#form-guoxin');
   if (form && !form.hidden) {
     if (el.id === 'gx-title') return true;
@@ -787,6 +788,76 @@ function findRedSpan(value, start, end) {
     }
   }
   return null;
+}
+function findSizeSpan(value, start, end) {
+  if (start == null || end == null || end <= start) return null;
+  const re = /\{\{(大|小)\}\}([\s\S]+?)\{\{\/\1\}\}/g;
+  let m;
+  while ((m = re.exec(value))) {
+    const outerStart = m.index;
+    const outerEnd = outerStart + m[0].length;
+    if (start >= outerStart && end <= outerEnd) {
+      const openLen = ('{{' + m[1] + '}}').length;
+      const closeLen = ('{{/' + m[1] + '}}').length;
+      return {
+        size: m[1],
+        outerStart,
+        outerEnd,
+        innerStart: outerStart + openLen,
+        innerEnd: outerEnd - closeLen,
+        inner: m[2]
+      };
+    }
+  }
+  return null;
+}
+function applySize(el, size) {
+  if (!el || !document.body.contains(el)) return false;
+  const a = el.selectionStart, b = el.selectionEnd;
+  if (a == null || a === b) return false;
+  const v = el.value;
+  const span = findSizeSpan(v, a, b);
+  let next, selStart, selEnd;
+  if (size === '中') {
+    if (!span) return true;
+    next = v.slice(0, span.outerStart) + span.inner + v.slice(span.outerEnd);
+    selStart = span.outerStart;
+    selEnd = span.outerStart + span.inner.length;
+  } else if (span && span.size === size) {
+    return true;
+  } else if (span) {
+    const open = '{{' + size + '}}';
+    const close = '{{/' + size + '}}';
+    next = v.slice(0, span.outerStart) + open + span.inner + close + v.slice(span.outerEnd);
+    selStart = span.outerStart + open.length;
+    selEnd = selStart + span.inner.length;
+  } else {
+    const sel = v.slice(a, b);
+    const open = '{{' + size + '}}';
+    const close = '{{/' + size + '}}';
+    next = v.slice(0, a) + open + sel + close + v.slice(b);
+    selStart = a + open.length;
+    selEnd = selStart + sel.length;
+  }
+  el.value = next;
+  el.focus();
+  el.setSelectionRange(selStart, selEnd);
+  lastRichField = el;
+  syncFromFormAndPreview();
+  return true;
+}
+function expandCaretToToken(el) {
+  const v = el.value || '';
+  let i = el.selectionStart;
+  let j = el.selectionEnd;
+  if (i == null || i !== j || !v.length) return;
+  if (i >= v.length) i = v.length - 1;
+  const stop = (ch) => /[\s,，。．、；;：:！!？?\n]/.test(ch);
+  let a = i;
+  let b = Math.min(i + 1, v.length);
+  while (a > 0 && !stop(v[a - 1])) a--;
+  while (b < v.length && !stop(v[b])) b++;
+  if (b > a) el.setSelectionRange(a, b);
 }
 function applyRedToggle(el) {
   if (!el || !document.body.contains(el)) return false;
@@ -890,27 +961,69 @@ function refreshRedPop() {
   if (a == null || a === b) { hideRedPop(); return; }
   lastRichField = el;
   btn.textContent = findRedSpan(el.value, a, b) ? '取消标红' : '标红';
+  const sized = findSizeSpan(el.value, a, b);
+  pop.querySelectorAll('[data-size]').forEach((b) => {
+    const on = b.dataset.size === '中' ? !sized : !!(sized && sized.size === b.dataset.size);
+    b.classList.toggle('on', on);
+  });
   pop.setAttribute('aria-hidden', 'false');
   positionRedPop(el);
 }
 let redPointerSelecting = false;
+let redPressTimer = null;
+let redPressStart = null;
 function bindRedPop() {
   const pop = $('#red-pop');
   if (!pop || pop.dataset.bound) return;
   pop.dataset.bound = '1';
   pop.addEventListener('mousedown', (e) => e.preventDefault());
-  pop.addEventListener('click', () => {
+  pop.addEventListener('click', (e) => {
     const el = isRedField(document.activeElement) ? document.activeElement : lastRichField;
+    const sizeBtn = e.target.closest && e.target.closest('[data-size]');
+    if (sizeBtn) {
+      if (!applySize(el, sizeBtn.dataset.size)) return;
+      refreshRedPop();
+      return;
+    }
+    if (!(e.target.closest && e.target.closest('#red-pop-btn'))) return;
     if (!applyRedToggle(el)) return;
     refreshRedPop();
   });
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest && e.target.closest('#red-pop')) return;
     redPointerSelecting = true;
+    if (redPressTimer) clearTimeout(redPressTimer);
+    redPressStart = null;
+    if (!isRedField(e.target) || e.button !== 0) return;
+    redPressStart = { x: e.clientX, y: e.clientY, el: e.target };
+    redPressTimer = setTimeout(() => {
+      redPressTimer = null;
+      const el = redPressStart && redPressStart.el;
+      if (!el || !document.body.contains(el)) return;
+      if (el.selectionStart === el.selectionEnd) expandCaretToToken(el);
+      if (el.selectionStart != null && el.selectionStart !== el.selectionEnd) {
+        lastRichField = el;
+        refreshRedPop();
+      }
+    }, 480);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!redPressTimer || !redPressStart) return;
+    if (Math.abs(e.clientX - redPressStart.x) > 10 || Math.abs(e.clientY - redPressStart.y) > 10) {
+      clearTimeout(redPressTimer);
+      redPressTimer = null;
+    }
   });
   document.addEventListener('pointerup', () => {
+    if (redPressTimer) { clearTimeout(redPressTimer); redPressTimer = null; }
     redPointerSelecting = false;
     requestAnimationFrame(refreshRedPop);
+  });
+  document.addEventListener('pointercancel', () => {
+    if (redPressTimer) { clearTimeout(redPressTimer); redPressTimer = null; }
+  });
+  document.addEventListener('contextmenu', (e) => {
+    if (isRedField(e.target) && $('#red-pop')?.classList.contains('show')) e.preventDefault();
   });
   document.addEventListener('selectionchange', () => {
     if (redPointerSelecting) return;
@@ -1275,7 +1388,7 @@ function bindEvents() {
   $('#client-dialog-form')?.addEventListener('submit', confirmAddClient);
   $('#btn-client-dialog-cancel')?.addEventListener('click', () => $('#client-dialog').close());
   $('#btn-add-gx')?.addEventListener('click', () => guoxinMutate((gs) => {
-    gs.push({ team: '', role: '', roleNote: '', highlight: true, target: '', salary: '', years: '', rows: [{ skills: '', interview: '', address: '', pm: '' }] });
+    gs.push({ team: '', role: '', roleNote: '', highlight: false, target: '', salary: '', years: '', rows: [{ skills: '', interview: '', address: '', pm: '' }] });
   }));
   $('#btn-gx-sample')?.addEventListener('click', loadGuoxinSample);
   $('#btn-gx-red')?.addEventListener('mousedown', (e) => e.preventDefault()); // keep selection

@@ -4,11 +4,26 @@
   function roundKind(round) { return round === '二面' || round === '笔试' ? round : '一面'; }
   function roundClass(round) { var k = roundKind(round); return k === '一面' ? 'r1' : (k === '笔试' ? 'exam' : 'r2'); }
   function roundAccent(round) { var k = roundKind(round); return k === '一面' ? 'round-r1' : (k === '笔试' ? 'round-exam' : 'round-r2'); }
-  function ivColumns(n) { if (n <= 1) return '1fr'; if (n === 2) return '1fr 1fr'; return '1fr 1fr 1fr'; }
+  function rich(s) {
+    return esc(s)
+      .replace(/\{\{大\}\}([\s\S]+?)\{\{\/大\}\}/g, '<span class="fs-lg">$1</span>')
+      .replace(/\{\{小\}\}([\s\S]+?)\{\{\/小\}\}/g, '<span class="fs-sm">$1</span>')
+      .replace(/\*\*([\s\S]+?)\*\*/g, '<span class="red">$1</span>')
+      .replace(/\n/g, '<br>');
+  }
+  function ivColumns(n, landscape) {
+    if (n <= 1) return '1fr';
+    if (n === 2) return '1fr 1fr';
+    if (!landscape) return '1fr 1fr 1fr';
+    if (n === 3) return '1fr 1fr 1fr';
+    if (n === 4) return '1fr 1fr 1fr 1fr';
+    return 'repeat(4, 1fr)';
+  }
   function renderInterviews(interviews) {
     document.getElementById('iv-hint').textContent = interviews.length + ' 人';
       var ivList = document.getElementById('iv-list');
-      ivList.style.gridTemplateColumns = ivColumns(interviews.length);
+      var landscape = document.body.classList.contains('landscape');
+      ivList.style.gridTemplateColumns = ivColumns(interviews.length, landscape);
       if (!interviews.length) {
         ivList.innerHTML = '<div class="empty-hint">暂无今日面试</div>';
       } else {
@@ -19,10 +34,10 @@
               '<div class="iv-accent" aria-hidden="true"></div>' +
               '<div class="iv-body">' +
                 '<div class="iv-top">' +
-                  '<div class="iv-name">' + esc(iv.name || '') + '</div>' +
+                  '<div class="iv-name">' + rich(iv.name || '') + '</div>' +
                   '<span class="iv-pill ' + roundClass(round) + '">' + esc(round) + '</span>' +
                 '</div>' +
-                '<div class="iv-when">' + (iv.when ? esc(iv.when) : '&nbsp;') + '</div>' +
+                '<div class="iv-when">' + (iv.when ? rich(iv.when) : '&nbsp;') + '</div>' +
               '</div>' +
             '</article>'
           );

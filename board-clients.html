@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招聘看板</title>
-<link rel="stylesheet" href="board-shared.css?v=20261207-0130">
+<link rel="stylesheet" href="board-shared.css?v=20261209-0115">
 <style>
   .wrap { max-width: none; }
   .summary {
@@ -119,15 +119,19 @@
     </section>
     <footer>数据来自欣怡客户需求招聘看板</footer>
   </div>
-  <script src="board-shared.js?v=20261207-0130"></script>
+  <script src="board-shared.js?v=20261209-0115"></script>
   <script>
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
     function rich(s) {
-      return esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<span class="red">$1</span>').replace(/\n/g, '<br>');
+      return esc(s)
+        .replace(/\{\{大\}\}([\s\S]+?)\{\{\/大\}\}/g, '<span class="fs-lg">$1</span>')
+        .replace(/\{\{小\}\}([\s\S]+?)\{\{\/小\}\}/g, '<span class="fs-sm">$1</span>')
+        .replace(/\*\*([\s\S]+?)\*\*/g, '<span class="red">$1</span>')
+        .replace(/\n/g, '<br>');
     }
-    function plain(s) { return String(s || '').replace(/\*\*/g, '').trim(); }
+    function plain(s) { return String(s || '').replace(/\{\{(?:\/)?(?:大|小)\}\}/g, '').replace(/\*\*/g, '').trim(); }
     function numOf(s) {
       var m = String(s || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/);
       return m ? parseFloat(m[0]) : 0;

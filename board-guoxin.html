@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招聘看板</title>
-<link rel="stylesheet" href="board-shared.css?v=20261209-0120">
+<link rel="stylesheet" href="board-shared.css?v=20261209-0130">
 <style>
   .wrap { max-width: none; }
   .summary {
@@ -132,7 +132,11 @@
     font-size: 28px;
     font-weight: 600;
   }
-  body.landscape .gx-cards { grid-template-columns: repeat(auto-fit, minmax(640px, 1fr)); gap: 22px; }
+  body.landscape .gx-cards { gap: 22px; }
+  body.landscape .gx-cards.c1 { grid-template-columns: 1fr; }
+  body.landscape .gx-cards.c2,
+  body.landscape .gx-cards.c4 { grid-template-columns: 1fr 1fr; }
+  body.landscape .gx-cards.c3 { grid-template-columns: 1fr 1fr 1fr; }
   body.landscape .gx-name { font-size: 72px; }
   body.landscape .gx-role-note { font-size: 32px; }
   body.landscape .gx-skills { font-size: 36px; }
@@ -191,7 +195,7 @@
     </section>
     <footer>数据来自招聘需求表</footer>
   </div>
-<script src="board-shared.js?v=20261209-0120"></script>
+<script src="board-shared.js?v=20261209-0130"></script>
 <script>
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function rich(s){
@@ -255,7 +259,8 @@
           +'<div class="gx-box"><span class="k">详细地址</span><div class="v">'+showOr(r.address?rich(r.address):'')+'</div></div>'
           +'</div></article>';
       }).join('');
-      return '<section class="gx-group'+(hl?' hl':'')+'"><header class="gx-head"><div><div class="gx-namewrap"><span class="gx-name">'+rich(x.role||'未命名岗位')+'</span>'+note+'<span class="gx-pieces">'+rows.length+' 条</span></div>'+team+'</div><div class="gx-metrics">'+metrics+'</div></header><div class="gx-cards">'+cards+'</div></section>';
+      var gridClass = rows.length <= 1 ? 'c1' : rows.length === 2 ? 'c2' : rows.length === 4 ? 'c4' : 'c3';
+      return '<section class="gx-group'+(hl?' hl':'')+'"><header class="gx-head"><div><div class="gx-namewrap"><span class="gx-name">'+rich(x.role||'未命名岗位')+'</span>'+note+'<span class="gx-pieces">'+rows.length+' 条</span></div>'+team+'</div><div class="gx-metrics">'+metrics+'</div></header><div class="gx-cards '+gridClass+'">'+cards+'</div></section>';
     }).join('');
     document.getElementById('role-hint').textContent=groups.length+' 岗 · '+lines+' 条';
     document.getElementById('group-list').innerHTML=html||'<div class="gx-empty">暂无岗位，在左侧添加</div>';
